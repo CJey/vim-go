@@ -1,34 +1,18 @@
 #! /bin/sh
 
-if [ $(id -u) -ne 0 ]; then
-    echo "Super privilege required"
-    echo "e.g. sudo $0"
+# link this checkout into ~/.vim as a package, "git pull" is all it takes to update
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+DEST="$HOME/.vim/pack/plugins/start/vim-go"
+
+if [ "$ROOT" = "$DEST" ]; then
+    echo "$DEST is in place"
+    exit 0
+fi
+
+if [ -e "$DEST" ] && [ ! -L "$DEST" ]; then
+    echo "err: $DEST exists, move it out of start/ first"
     exit 1
 fi
 
-_ROOT="$(pwd)" && cd "$(dirname "$0")" && ROOT="$(pwd)"
-
-VIMVERSION="$(vim --version|head -n1|awk '{print $5}'|sed 's/\.//')"
-if [ -z "$VIMVERSION" ]; then
-    echo "err: vim not installed"
-    exit 1
-fi
-
-DEST="/usr/share/vim/vim$VIMVERSION"
-
-if [ ! -d "$DEST" ]; then
-    mkdir -p "$DEST"
-fi
-
-cp -r autoload $DEST/
-cp -r compiler $DEST/
-cp -r doc $DEST/
-cp -r ftdetect $DEST/
-cp -r ftplugin $DEST/
-#do not need gosnippets
-#cp -r gosnippets $DEST/
-cp -r indent $DEST/
-cp -r plugin $DEST/
-cp -r scripts $DEST/
-cp -r syntax $DEST/
-cp -r templates $DEST/
+mkdir -p "$(dirname "$DEST")" && ln -sfn "$ROOT" "$DEST" && echo "$DEST -> $ROOT"
